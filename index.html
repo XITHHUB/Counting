@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สรุป Counting Techniques + โจทย์ตัวอย่าง</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#5b6578; --line:#e1e5ee;
+  --accent:#3b5bdb; --accent-soft:#e7ecff; --ok:#1a8f4c; --ok-soft:#e5f6ec;
+  --warn:#b45309; --warn-soft:#fff4e0; --formula:#f1f3fa; --bad:#c92a2a;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#12151d; --card:#1a1f2b; --ink:#e8ebf3; --muted:#9aa4b8; --line:#2b3243;
+    --accent:#8ea2ff; --accent-soft:#232c52; --ok:#5fd694; --ok-soft:#173326;
+    --warn:#ffb454; --warn-soft:#3a2a12; --formula:#222839; --bad:#ff8787;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;
+  line-height:1.7;font-size:17px}
+header{padding:40px 20px 28px;text-align:center;
+  background:linear-gradient(135deg,#3b5bdb,#7048e8);color:#fff}
+header h1{margin:0 0 6px;font-size:2rem}
+header p{margin:0;opacity:.9}
+nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+  display:flex;gap:4px;overflow-x:auto;padding:8px 12px;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:999px;font-size:.92rem}
+nav a:hover{background:var(--accent-soft);color:var(--accent)}
+main{max-width:960px;margin:0 auto;padding:20px 16px 80px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:22px 24px;margin:22px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+h2{margin:0 0 4px;font-size:1.45rem;color:var(--accent)}
+h2 .n{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;
+  padding:0 10px;margin-right:8px;font-size:1.05rem}
+h3{margin:22px 0 6px;font-size:1.1rem}
+p{margin:8px 0}
+ul{margin:6px 0;padding-left:22px}
+.f{background:var(--formula);border-left:4px solid var(--accent);border-radius:8px;
+  padding:10px 16px;margin:10px 0;font-family:"Cambria Math","Times New Roman",serif;
+  font-size:1.15rem;overflow-x:auto}
+.f.c{text-align:center}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.note{border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--warn-soft);
+  border-left:4px solid var(--warn)}
+.tip{border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--ok-soft);
+  border-left:4px solid var(--ok)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.97rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+details{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}
+details>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none}
+details>summary::before{content:"▶";display:inline-block;margin-right:8px;font-size:.7rem;
+  transition:transform .15s;color:var(--accent)}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.sol{padding:2px 16px 14px;border-top:1px dashed var(--line)}
+.ex{font-weight:600}
+.ans{color:var(--ok);font-weight:700}
+.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);margin-left:6px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.box b{color:var(--accent)}
+input,button,select{font:inherit}
+input[type=number],input[type=text]{padding:6px 10px;border:1px solid var(--line);border-radius:8px;
+  background:var(--card);color:var(--ink);width:110px}
+button{padding:6px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;
+  cursor:pointer}
+button.ghost{background:var(--accent-soft);color:var(--accent)}
+button:hover{filter:brightness(1.1)}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.out{font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+#pascal{overflow-x:auto;text-align:center;padding:8px 0}
+.prow{display:flex;justify-content:center;gap:6px;margin:4px 0;white-space:nowrap}
+.pc{min-width:40px;padding:3px 8px;border-radius:8px;background:var(--formula);
+  border:1px solid var(--line);cursor:pointer;font-family:ui-monospace,Consolas,monospace;
+  font-size:.9rem}
+.pc.hl{background:var(--accent);color:#fff}
+.pc.par{background:var(--warn-soft);border-color:var(--warn)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
+.q .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.res{font-weight:700}
+.res.ok{color:var(--ok)} .res.no{color:var(--bad)}
+svg text{fill:var(--ink);font-family:inherit}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:.9rem}
+@media print{nav,.calc,button{display:none}details{display:block}details>.sol{display:block}
+  section{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>สรุป Counting Techniques</h1>
+  <p>หลักการนับ · Permutation / Combination · Binomial · Inclusion-Exclusion · Derangement + โจทย์พร้อมเฉลย</p>
+</header>
+
+<nav>
+  <a href="#guide">เลือกสูตร</a>
+  <a href="#basic">1 หลักพื้นฐาน</a>
+  <a href="#pigeon">2 Pigeonhole</a>
+  <a href="#permcomb">3 P &amp; C</a>
+  <a href="#indist">4 ของซ้ำ/แบ่งกล่อง</a>
+  <a href="#rep">5 ซ้ำได้</a>
+  <a href="#binom">6 Binomial</a>
+  <a href="#proof">7 Combinatorial Proof</a>
+  <a href="#ie">8 Inclusion-Exclusion</a>
+  <a href="#derange">9 Onto &amp; Derangement</a>
+  <a href="#recur">10 Recurrence</a>
+  <a href="#practice">11 โจทย์ฝึก</a>
+  <a href="#quiz3a">12 Quiz 3A</a>
+  <a href="#calc">เครื่องคิดเลข</a>
+</nav>
+
+<main>
+
+<!-- ========================= GUIDE ========================= -->
+<section id="guide">
+  <h2>เลือกสูตรไหนดี? (ตารางลัด)</h2>
+  <p>ถามตัวเอง 2 ข้อ: <b>(1) ลำดับสำคัญไหม?</b> และ <b>(2) เลือกซ้ำได้ไหม?</b> เลือก <i>r</i> ตัวจากทั้งหมด <i>n</i> แบบ</p>
+  <table>
+    <tr><th></th><th>ไม่ซ้ำ (ไม่ใส่คืน)</th><th>ซ้ำได้ (ใส่คืน)</th></tr>
+    <tr><th>ลำดับสำคัญ</th>
+        <td class="f c">P(n,r) = <span class="frac"><span>n!</span><span>(n−r)!</span></span></td>
+        <td class="f c">n<sup>r</sup></td></tr>
+    <tr><th>ลำดับไม่สำคัญ</th>
+        <td class="f c">C(n,r) = <span class="frac"><span>n!</span><span>r!(n−r)!</span></span></td>
+        <td class="f c">C(n+r−1, r)</td></tr>
+  </table>
+  <div class="grid">
+    <div class="box"><b>"หรือ" (แยกกรณี)</b><br>บวกกัน → Sum Rule</div>
+    <div class="box"><b>"และ" (ทำต่อเนื่อง)</b><br>คูณกัน → Product Rule</div>
+    <div class="box"><b>"อย่างน้อย 1 …"</b><br>ลอง <i>ทั้งหมด − ไม่มีเลย</i> (Complement)</div>
+    <div class="box"><b>เงื่อนไขทับซ้อน</b><br>Inclusion-Exclusion</div>
+    <div class="box"><b>ของซ้ำเหมือนกัน</b><br>หารด้วย n₁! n₂! …</div>
+    <div class="box"><b>"รับรองว่ามีอย่างน้อย…"</b><br>Pigeonhole ⌈N/k⌉</div>
+  </div>
+</section>
+
+<!-- ========================= BASIC ========================= -->
+<section id="basic">
+  <h2><span class="n">1</span>หลักการนับพื้นฐาน</h2>
+
+  <h3>Sum Rule (กฎการบวก) — นับแยกกรณี</h3>
+  <p>ถ้างานหนึ่งทำได้ด้วยวิธี A (n₁ แบบ) <b>หรือ</b> วิธี B (n₂ แบบ) โดยสองวิธีไม่ซ้อนกัน → รวม <b>n₁ + n₂</b> แบบ</p>
+
+  <h3>Product Rule (กฎการคูณ) — ทำเป็นขั้นตอน</h3>
+  <p>งานมี k ขั้นตอน ขั้นที่ i เลือกได้ nᵢ แบบ (ไม่ขึ้นกับขั้นก่อนหน้า) → รวม <b>n₁ · n₂ · … · n<sub>k</sub></b> แบบ</p>
+
+  <h3>Subtraction Rule (กฎการลบ) / Division Rule</h3>
+  <ul>
+    <li><b>Subtraction:</b> |A ∪ B| = |A| + |B| − |A ∩ B| (ลบส่วนที่นับซ้ำ)</li>
+    <li><b>Division:</b> ถ้านับเกินเพราะ "หน้าตาเหมือนกัน d แบบนับเป็นแบบเดียว" ให้หารด้วย d</li>
+  </ul>
+
+  <h3>Tree Diagram</h3>
+  <p>ช่วยวาดทุกกรณีของงานที่เป็นขั้นตอน เช่น bit string 3 บิต → 2·2·2 = 8 ใบ (ใบของต้นไม้ = จำนวนวิธี) ถ้ามีเงื่อนไข เช่น ห้ามมี "00" ติดกัน ก็ตัดกิ่งที่ผิดเงื่อนไขทิ้งระหว่างทาง</p>
+
+  <details><summary>โจทย์: bit string ยาว 3 ที่ไม่มี "00" มีกี่แบบ? (ใช้ tree)</summary>
+    <div class="sol">
+      <p>ขึ้นต้น 0 → ตัวที่ 2 ต้องเป็น 1 → ตัวที่ 3 เป็นอะไรก็ได้ 2 แบบ: 010, 011<br>
+         ขึ้นต้น 1 → ตัวที่ 2 เป็น 0 หรือ 1:<br>
+         &nbsp;&nbsp;10 → ตัวที่ 3 ต้องเป็น 1 → 101<br>
+         &nbsp;&nbsp;11 → ตัวที่ 3 เป็นอะไรก็ได้ → 110, 111</p>
+      <p class="ans">รวม 5 แบบ: 010, 011, 101, 110, 111</p>
+    </div>
+  </details>
+
+  <h3>โจทย์ตัวอย่าง</h3>
+
+  <details><summary class="ex">ตย.1 ฟังก์ชัน X → Y (|X| = m, |Y| = n) มีกี่ฟังก์ชัน? และ one-to-one กี่ฟังก์ชัน?</summary>
+    <div class="sol">
+      <p>สมาชิกแต่ละตัวของ X เลือกภาพใน Y ได้ n แบบอิสระ → ใช้ Product Rule</p>
+      <div class="f c">ทั้งหมด = n<sup>m</sup></div>
+      <p>One-to-one: ตัวแรกเลือกได้ n, ตัวที่สองเหลือ n−1, … (ห้ามซ้ำ)</p>
+      <div class="f c">n(n−1)…(n−m+1) = P(n,m) = <span class="frac"><span>n!</span><span>(n−m)!</span></span> &nbsp;(ถ้า m ≤ n ไม่งั้น 0)</div>
+    </div>
+  </details>
+
+  <details><summary class="ex">ตย.2 เซตจำกัด S มี subset กี่ตัว? (ใช้ Product Rule พิสูจน์ว่า 2<sup>|S|</sup>)</summary>
+    <div class="sol">
+      <p>สมาชิกแต่ละตัวมี 2 ทางเลือก: "อยู่ใน subset" หรือ "ไม่อยู่" ทำ |S| ครั้ง</p>
+      <div class="f c">2 · 2 · … · 2 = 2<sup>|S|</sup></div>
+    </div>
+  </details>
+
+  <details><summary class="ex">ตย.3 รหัสผ่านยาว 6–8 ตัวอักษร ใช้ A–Z มีกี่แบบ?</summary>
+    <div class="sol">
+      <p>แยกกรณีความยาว (Sum) แล้วแต่ละกรณีใช้ Product:</p>
+      <div class="f c">26<sup>6</sup> + 26<sup>7</sup> + 26<sup>8</sup> = 308,915,776 + 8,031,810,176 + 208,827,064,576</div>
+      <p class="ans">= 217,167,790,528 แบบ</p>
+    </div>
+  </details>
+
+  <details><summary class="ex">ตย.4 ลานจอดรถแถวเดียวมี n ช่อง จอดรถ 2 คัน (ต่างกัน) กี่แบบ? และถ้าห่างกันมากสุด 1 ช่องว่าง?</summary>
+    <div class="sol">
+      <p><b>ก) ไม่มีเงื่อนไข:</b> คันแรกเลือก n ช่อง คันที่สองเหลือ n−1 → <span class="ans">n(n−1)</span></p>
+      <p><b>ข) ห่างกันมากสุด 1 ช่องว่าง:</b></p>
+      <ul>
+        <li>ติดกัน: คู่ช่อง (i, i+1) มี n−1 คู่ × สลับรถ 2 = 2(n−1)</li>
+        <li>เว้น 1 ช่อง: คู่ (i, i+2) มี n−2 คู่ × 2 = 2(n−2)</li>
+      </ul>
+      <p class="ans">รวม 2(n−1) + 2(n−2) = 4n − 6 แบบ</p>
+    </div>
+  </details>
+</section>
+
+<!-- ========================= PIGEON ========================= -->
+<section id="pigeon">
+  <h2><span class="n">2</span>Pigeonhole Principle (หลักรังนกพิราบ)</h2>
+  <div class="f">• ถ้ามีของ <b>k+1</b> ชิ้นใส่ <b>k</b> กล่อง → มีกล่องที่มี ≥ 2 ชิ้น<br>
+  • ถ้ามีของ <b>N</b> ชิ้นใส่ <b>k</b> กล่อง → มีกล่องที่มี <b>≥ ⌈N/k⌉</b> ชิ้น</div>
+  <div class="tip"><b>เทคนิคโจทย์ "ต้องหยิบกี่ชิ้นถึงรับรองว่า…"</b> คิดกรณีที่ <i>แย่ที่สุด</i> (ได้ครบ m−1 ในทุกกล่อง) แล้วบวก 1:
+  N = k(m−1) + 1 เพื่อรับรองว่ามีกล่องที่มี ≥ m ชิ้น</div>
+
+  <details><summary class="ex">ตย.1 ไพ่ 52 ใบ ต้องหยิบกี่ใบถึงรับรองว่ามี ≥ 3 ใบที่ดอกเดียวกัน?</summary>
+    <div class="sol">
+      <p>มี 4 ดอก (กล่อง) ต้องการ ≥ 3 ใบ → N = 4(3−1) + 1</p>
+      <p>เช็กด้วยสูตร: ⌈N/4⌉ ≥ 3 ⇒ N/4 > 2 ⇒ N ≥ 9</p>
+      <p class="ans">ต้องหยิบ 9 ใบ (หยิบ 8 ใบอาจได้ดอกละ 2 พอดี)</p>
+    </div>
+  </details>
+  <details><summary class="ex">ตย.2 นักเรียน 367 คน มีอย่างน้อย 2 คนเกิดวันเดียวกันไหม?</summary>
+    <div class="sol"><p>วันเกิดมีได้ไม่เกิน 366 แบบ (รวม 29 ก.พ.) แต่ 367 คน → <span class="ans">มีแน่นอน</span></p></div>
+  </details>
+  <details><summary class="ex">ตย.3 เลือกจำนวนเต็มจาก {1,…,10} กี่ตัวถึงรับรองว่ามี 2 ตัวที่ผลรวมเป็น 11?</summary>
+    <div class="sol">
+      <p>แบ่ง 5 กล่อง (คู่ที่รวมได้ 11): {1,10},{2,9},{3,8},{4,7},{5,6}</p>
+      <p class="ans">เลือก 6 ตัว → ต้องมีสองตัวอยู่กล่องเดียวกัน → ผลรวม 11</p>
+    </div>
+  </details>
+</section>
+
+<!-- ========================= PERM/COMB ========================= -->
+<section id="permcomb">
+  <h2><span class="n">3</span>Permutation และ Combination</h2>
+  <div class="grid">
+    <div class="box"><b>r-Permutation</b> = เลือก r ตัวแล้ว <u>จัดเรียง</u> (ลำดับสำคัญ)
+      <div class="f">P(n,r) = n(n−1)(n−2)…(n−r+1)<br>= <span class="frac"><span>n!</span><span>(n−r)!</span></span></div>
+      <small>ที่มา: Product Rule — ตำแหน่งแรกมี n ตัวเลือก, ถัดไป n−1, …</small></div>
+    <div class="box"><b>r-Combination</b> = เลือก r ตัว <u>ไม่สนลำดับ</u> (= subset ขนาด r)
+      <div class="f">C(n,r) = <span class="frac"><span>n!</span><span>r!(n−r)!</span></span> = <span class="frac"><span>P(n,r)</span><span>r!</span></span></div>
+      <small>ที่มา: P(n,r) นับ r ตัวเดียวกันซ้ำ r! ลำดับ → หารด้วย r! (Division Rule)</small></div>
+  </div>
+  <p>สมบัติ: C(n,r) = C(n,n−r), C(n,0) = C(n,n) = 1, P(n,n) = n!</p>
+
+  <details><summary class="ex">ตย.1 เลือกผู้ชนะรางวัลที่ 1, 2, 3 จาก 100 คน (รางวัลต่างกัน)</summary>
+    <div class="sol"><div class="f c">P(100,3) = 100 · 99 · 98</div><p class="ans">= 970,200 แบบ</p></div>
+  </details>
+  <details><summary class="ex">ตย.2 เลือกผู้ได้รางวัล 3 คนจาก 100 คน (รางวัลเหมือนกัน)</summary>
+    <div class="sol"><div class="f c">C(100,3) = <span class="frac"><span>100·99·98</span><span>3!</span></span></div><p class="ans">= 161,700 แบบ</p></div>
+  </details>
+  <details><summary class="ex">ตย.3 bit string ยาว 10 ที่มี "1" <u>มากกว่า 2 ตัว</u> มีกี่แบบ?</summary>
+    <div class="sol">
+      <p>ใช้ Complement: ทั้งหมด − (มี 1 จำนวน 0, 1, 2 ตัว)</p>
+      <div class="f c">2<sup>10</sup> − C(10,0) − C(10,1) − C(10,2) = 1024 − 1 − 10 − 45</div>
+      <p class="ans">= 968 แบบ</p>
+    </div>
+  </details>
+  <details><summary class="ex">ตย.4 เลือกเซตย่อยของจำนวนเต็มต่างกัน 3 ตัวจาก 1–90 ที่ผลรวมเป็นเลขคู่</summary>
+    <div class="sol">
+      <p>มีคี่ 45 ตัว คู่ 45 ตัว ผลรวมเป็นคู่ได้ 2 กรณี: <b>คู่+คู่+คู่</b> หรือ <b>คู่+คี่+คี่</b></p>
+      <div class="f c">C(45,3) + C(45,1)·C(45,2) = 14,190 + 45·990 = 14,190 + 44,550</div>
+      <p class="ans">= 58,740 แบบ</p>
+    </div>
+  </details>
+</section>
+
+<!-- ========================= INDIST ========================= -->
+<section id="indist">
+  <h2><span class="n">4</span>ของที่แยกไม่ออก & การแบ่งของใส่กล่อง</h2>
+  <h3>Permutation ของที่ซ้ำกัน</h3>
+  <p>เรียง n ชิ้นโดยมีชนิดที่ 1 ซ้ำ n₁ ชิ้น, ชนิดที่ 2 ซ้ำ n₂ ชิ้น, … ชนิดที่ k ซ้ำ n<sub>k</sub> ชิ้น:</p>
+  <div class="f c"><span class="frac"><span>n!</span><span>n₁! n₂! … n<sub>k</sub>!</span></span></div>
+  <h3>แจกของที่ต่างกันใส่กล่องที่ต่างกัน</h3>
+  <p>แจก n ชิ้น (ต่างกัน) ใส่ k กล่อง (ต่างกัน) โดยกล่อง i ได้ nᵢ ชิ้น → สูตรเดียวกัน
+    <span class="f" style="display:inline-block;padding:2px 10px"><span class="frac"><span>n!</span><span>n₁!…n<sub>k</sub>!</span></span></span>
+    หรือคิดเป็นเลือกทีละกล่อง: C(n,n₁)·C(n−n₁,n₂)·…</p>
+
+  <details><summary class="ex">ตย.1 สลับตัวอักษร "ABCDEFGHIJ" ได้กี่แบบ? และ "PEPPERCORN"?</summary>
+    <div class="sol">
+      <p>ABCDEFGHIJ: ต่างกันหมด 10 ตัว → <span class="ans">10! = 3,628,800</span></p>
+      <p>PEPPERCORN: 10 ตัว: P×3, E×2, R×2, C, O, N ×1</p>
+      <div class="f c"><span class="frac"><span>10!</span><span>3!·2!·2!·1!·1!·1!</span></span> = 3,628,800 / 24</div>
+      <p class="ans">= 151,200 แบบ</p>
+    </div>
+  </details>
+  <details><summary class="ex">ตย.2 แจกไพ่ 52 ใบให้ผู้เล่น 4 คน คนละ 5 ใบ มีกี่แบบ?</summary>
+    <div class="sol">
+      <p>ไพ่ที่เหลืออีก 32 ใบ ถือเป็น "กล่องที่ 5" (ไม่แจก):</p>
+      <div class="f c"><span class="frac"><span>52!</span><span>5!·5!·5!·5!·32!</span></span> = C(52,5)·C(47,5)·C(42,5)·C(37,5)</div>
+      <p class="ans">= 1,478,262,843,475,644,020,034,240 ≈ 1.48 × 10<sup>24</sup> แบบ</p>
+    </div>
+  </details>
+</section>
+
+<!-- ========================= REP ========================= -->
+<section id="rep">
+  <h2><span class="n">5</span>Permutation / Combination แบบเลือกซ้ำได้ (Stars &amp; Bars)</h2>
+  <ul>
+    <li><b>Permutation with repetition:</b> เรียง r ตำแหน่ง แต่ละตำแหน่งเลือกได้ n แบบ → <b>n<sup>r</sup></b></li>
+    <li><b>Combination with repetition:</b> เลือก r ชิ้นจาก n ชนิด (ไม่สนลำดับ, ชนิดละกี่ชิ้นก็ได้) → <b>C(n+r−1, r)</b></li>
+  </ul>
+  <div class="tip"><b>Stars &amp; Bars:</b> วาง r ดาว (★ = ชิ้นที่เลือก) แล้วแบ่งเป็น n กลุ่มด้วยแท่ง n−1 แท่ง (|) เช่น 5 ชนิด A–E เลือก 3:
+    <code>★|||★★|</code>… ทุกการจัดเรียงของ r ดาว + (n−1) แท่ง = เลือกตำแหน่งของดาว r จาก r+n−1 ช่อง = C(n+r−1, r)<br>
+    <b>ตัวอย่างสมการ:</b> x₁+x₂+…+x<sub>n</sub> = r (xᵢ ≥ 0) มีคำตอบ C(n+r−1, r) ชุด</div>
+
+  <details><summary class="ex">ตย.1 สตริงยาว n จากอักษร A–Z: (ก) ห้ามใช้ซ้ำ (ข) ใช้ซ้ำได้</summary>
+    <div class="sol">
+      <p>(ก) P(26,n) = 26·25·…·(26−n+1)  (ได้เฉพาะ n ≤ 26)</p>
+      <p>(ข) 26<sup>n</sup></p>
+    </div>
+  </details>
+  <details><summary class="ex">ตย.2 ถัง 5 ลูก (A–E) หยิบทีละลูก 3 ครั้ง: (ก) ไม่ใส่คืน (ข) ใส่คืน (ค) หยิบพร้อมกัน 3 ลูก (ง) หยิบแบบใส่คืน แต่ไม่สนลำดับ</summary>
+    <div class="sol">
+      <table>
+        <tr><th>ข้อ</th><th>ลำดับ</th><th>ซ้ำ</th><th>คำตอบ</th></tr>
+        <tr><td>ก</td><td>สำคัญ</td><td>ไม่ได้</td><td class="ans">P(5,3) = 60</td></tr>
+        <tr><td>ข</td><td>สำคัญ</td><td>ได้</td><td class="ans">5³ = 125</td></tr>
+        <tr><td>ค</td><td>ไม่สำคัญ</td><td>ไม่ได้</td><td class="ans">C(5,3) = 10</td></tr>
+        <tr><td>ง</td><td>ไม่สำคัญ</td><td>ได้</td><td class="ans">C(5−1+3, 3) = C(7,3) = 35</td></tr>
+      </table>
+    </div>
+  </details>
+  <details><summary class="ex">ตย.3 ร้านคุกกี้มี 4 ชนิด เลือกคุกกี้ 6 ชิ้นได้กี่แบบ?</summary>
+    <div class="sol"><p>n = 4 ชนิด, r = 6:</p>
+      <div class="f c">C(4−1+6, 6) = C(9,6) = C(9,3)</div><p class="ans">= 84 แบบ</p></div>
+  </details>
+  <details><summary class="ex">ตย.4 x₁ + x₂ + x₃ = 11 มีคำตอบ (จำนวนเต็มไม่ลบ) กี่ชุด?</summary>
+    <div class="sol"><div class="f c">C(3−1+11, 11) = C(13,11) = C(13,2)</div><p class="ans">= 78 ชุด</p></div>
+  </details>
+</section>
+
+<!-- ========================= BINOM ========================= -->
+<section id="binom">
+  <h2><span class="n">6</span>Binomial Theorem &amp; สามเหลี่ยมปาสคาล</h2>
+  <div class="f c">(x + y)<sup>n</sup> = Σ<sub>j=0</sub><sup>n</sup> C(n,j) x<sup>n−j</sup> y<sup>j</sup></div>
+  <p>เหตุผล: ขยาย (x+y)(x+y)…(x+y) n วงเล็บ — แต่ละพจน์ได้จากเลือก y จาก j วงเล็บ (ที่เหลือเลือก x) → มี C(n,j) วิธี ดังนั้น C(n,j) จึงเรียกว่า <b>binomial coefficient</b></p>
+
+  <details><summary class="ex">ตย.1 ขยาย (x+y)<sup>4</sup></summary>
+    <div class="sol"><div class="f c">x⁴ + 4x³y + 6x²y² + 4xy³ + y⁴</div><p>สัมประสิทธิ์ = 1, 4, 6, 4, 1 (แถวที่ 4 ของ Pascal)</p></div>
+  </details>
+  <details><summary class="ex">ตย.2 สัมประสิทธิ์ของ x<sup>12</sup>y<sup>13</sup> ใน (x+y)<sup>25</sup></summary>
+    <div class="sol"><div class="f c">C(25,13) = C(25,12)</div><p class="ans">= 5,200,300</p></div>
+  </details>
+  <details><summary class="ex">ตย.3 สัมประสิทธิ์ของ x<sup>12</sup>y<sup>13</sup> ใน (2x − 3y)<sup>25</sup></summary>
+    <div class="sol">
+      <p>แทน x → 2x, y → −3y: พจน์คือ C(25,13)(2x)<sup>12</sup>(−3y)<sup>13</sup></p>
+      <div class="f c">C(25,13) · 2<sup>12</sup> · (−3)<sup>13</sup> = 5,200,300 · 4096 · (−1,594,323)</div>
+      <p class="ans">= −33,959,763,545,702,400</p>
+    </div>
+  </details>
+  <details><summary class="ex">ตย.4 พิสูจน์ Σ(−1)<sup>k</sup>C(n,k) = 0 และ Σ2<sup>k</sup>C(n,k) = 3<sup>n</sup></summary>
+    <div class="sol">
+      <p>ใช้ Binomial Theorem กับ x = 1:</p>
+      <p>(1 + y)<sup>n</sup> = Σ C(n,k) y<sup>k</sup></p>
+      <p>• y = −1: 0<sup>n</sup> = Σ(−1)<sup>k</sup>C(n,k) = <b>0</b> (n เป็นจำนวนเต็มบวก)</p>
+      <p>• y = 2: 3<sup>n</sup> = Σ2<sup>k</sup>C(n,k) ∎</p>
+    </div>
+  </details>
+
+  <h3>Pascal's Triangle (คลิกที่ตัวเลข ดูว่ามาจากสองตัวบน)</h3>
+  <div class="calc">แถว: <input type="number" id="prows" min="2" max="16" value="9"> <button id="pgo">สร้าง</button></div>
+  <div id="pascal"></div>
+  <p><small>Pascal's Identity: C(n+1,k) = C(n,k−1) + C(n,k) พร้อมค่าเริ่มต้น C(n,0) = C(n,n) = 1 ใช้นิยาม binomial coefficient แบบ recursive ได้</small></p>
+</section>
+
+<!-- ========================= PROOF ========================= -->
+<section id="proof">
+  <h2><span class="n">7</span>Combinatorial Proof</h2>
+  <p>พิสูจน์ด้วยการ <b>นับสิ่งเดียวกันสองวิธี</b> (double counting) หรือสร้างการจับคู่ 1-1 (bijection) แทนการใช้พีชคณิต</p>
+
+  <details><summary class="ex">1) C(n,r) = C(n,n−r)</summary>
+    <div class="sol"><p>เลือก r ตัว "ที่จะเอา" จาก n ตัว ⇔ เลือก n−r ตัว "ที่จะทิ้ง" — แต่ละการเลือกจับคู่กับการเลือกอีกแบบแบบ 1-1 → จำนวนเท่ากัน ∎</p></div>
+  </details>
+  <details><summary class="ex">2) Σ<sub>k=0</sub><sup>n</sup> C(n,k) = 2<sup>n</sup></summary>
+    <div class="sol">
+      <p>นับ bit string ยาว n สองวิธี</p>
+      <p><b>วิธีที่ 1:</b> แต่ละบิตมี 2 แบบ → 2<sup>n</sup> (Product Rule)</p>
+      <p><b>วิธีที่ 2:</b> แยกตามจำนวนบิต "1" เป็น k ตัว (k = 0..n) → แต่ละกรณี C(n,k) → รวม Σ C(n,k) (Sum Rule)</p>
+      <p>นับของชุดเดียวกัน จึงเท่ากัน ∎ (ตีความได้ว่า: subset ของเซตขนาด n มี 2<sup>n</sup> ตัว)</p>
+    </div>
+  </details>
+  <details><summary class="ex">3) Pascal's Identity: C(n+1,k) = C(n,k−1) + C(n,k)</summary>
+    <div class="sol">
+      <p>มี n+1 คน เลือก k คน: <b>C(n+1,k)</b> แบบ</p>
+      <p>ชี้คนพิเศษหนึ่งคน a แล้วแยกกรณี:</p>
+      <ul><li>เลือก a → เหลือเลือกอีก k−1 จาก n คน: C(n,k−1)</li>
+          <li>ไม่เลือก a → เลือก k จาก n คน: C(n,k)</li></ul>
+      <p>Sum Rule → C(n,k−1) + C(n,k) ∎</p>
+    </div>
+  </details>
+  <details><summary class="ex">4) Vandermonde: C(m+n, r) = Σ<sub>k=0</sub><sup>r</sup> C(m, r−k) C(n, k)</summary>
+    <div class="sol">
+      <p>มีผู้ชาย m คน ผู้หญิง n คน เลือกกรรมการ r คน → C(m+n, r)</p>
+      <p>อีกวิธี: แยกตามจำนวนผู้หญิง k คน → เลือกหญิง C(n,k) และชาย r−k คน C(m,r−k) แล้วรวม k = 0..r ∎</p>
+    </div>
+  </details>
+  <details><summary class="ex">5) Σ2<sup>k</sup>C(n,k) = 3<sup>n</sup> (แบบ combinatorial)</summary>
+    <div class="sol">
+      <p>ระบายสี n วัตถุด้วย 3 สี → 3<sup>n</sup> แบบ</p>
+      <p>อีกวิธี: เลือก k วัตถุที่ "ไม่ใช่สีที่ 1" (C(n,k) วิธี) แล้วระบายสี 2 สีที่เหลือ 2<sup>k</sup> วิธี รวมทุก k ∎</p>
+    </div>
+  </details>
+</section>
+
+<!-- ========================= IE ========================= -->
+<section id="ie">
+  <h2><span class="n">8</span>Principle of Inclusion–Exclusion (PIE)</h2>
+  <svg viewBox="0 0 360 230" width="100%" style="max-width:360px;display:block;margin:6px auto" role="img" aria-label="Venn diagram 3 sets">
+    <circle cx="130" cy="90" r="70" fill="#37b24d" fill-opacity=".35" stroke="#2b8a3e"/>
+    <circle cx="210" cy="90" r="70" fill="#4c6ef5" fill-opacity=".35" stroke="#364fc7"/>
+    <circle cx="170" cy="150" r="70" fill="#f03e3e" fill-opacity=".35" stroke="#c92a2a"/>
+    <text x="95" y="70" font-size="18">A₁</text><text x="235" y="70" font-size="18">A₂</text><text x="160" y="205" font-size="18">A₃</text>  </svg>
+  <div class="f">|A₁∪A₂∪A₃| = |A₁|+|A₂|+|A₃| − |A₁∩A₂| − |A₂∩A₃| − |A₁∩A₃| + |A₁∩A₂∩A₃|</div>
+  <p>ทั่วไป: <b>บวกเซตเดี่ยว − คู่ + สาม − สี่ …</b> สลับเครื่องหมาย</p>
+  <div class="f">|A₁∪…∪A<sub>n</sub>| = Σ|Aᵢ| − Σ|Aᵢ∩Aⱼ| + Σ|Aᵢ∩Aⱼ∩A<sub>k</sub>| − … + (−1)<sup>n+1</sup>|A₁∩…∩A<sub>n</sub>|</div>
+  <div class="tip"><b>พิสูจน์ย่อ:</b> ถ้า x อยู่ในเซตพอดี r เซต (r ≥ 1) มันถูกนับ C(r,1) − C(r,2) + … + (−1)<sup>r+1</sup>C(r,r) ครั้ง
+  และเพราะ Σ(−1)<sup>j</sup>C(r,j) = 0 ค่านี้เท่ากับ C(r,0) = <b>1 ครั้งพอดี</b></div>
+
+  <h3>รูปแบบ "ไม่มีสมบัติใดเลย" (N(P′₁…P′ₙ))</h3>
+  <div class="f">N(P′₁P′₂…P′ₙ) = N − ΣN(Pᵢ) + ΣN(PᵢPⱼ) − ΣN(PᵢPⱼP<sub>k</sub>) + … + (−1)<sup>n</sup>N(P₁…Pₙ)</div>
+  <p>ใช้เมื่อต้องการนับสิ่งที่ <i>"ไม่ละเมิดเงื่อนไขใดเลย"</i> (ตัวอย่าง: ขอบเขตบนของตัวแปร, onto function, derangement)</p>
+
+  <details><summary class="ex">ตย.1 x₁+x₂+x₃ = 11 โดย x₁ ≤ 3, x₂ ≤ 4, x₃ ≤ 6 (จำนวนเต็มไม่ลบ)</summary>
+    <div class="sol">
+      <p>ให้ Pᵢ = "ละเมิดขอบเขต" : P₁: x₁ ≥ 4, P₂: x₂ ≥ 5, P₃: x₃ ≥ 7</p>
+      <table>
+        <tr><th>เงื่อนไข</th><th>ย้ายขอบ → ผลรวมใหม่</th><th>จำนวน</th></tr>
+        <tr><td>ไม่จำกัด (N)</td><td>11</td><td>C(13,2) = 78</td></tr>
+        <tr><td>N(P₁)</td><td>11−4 = 7</td><td>C(9,2) = 36</td></tr>
+        <tr><td>N(P₂)</td><td>11−5 = 6</td><td>C(8,2) = 28</td></tr>
+        <tr><td>N(P₃)</td><td>11−7 = 4</td><td>C(6,2) = 15</td></tr>
+        <tr><td>N(P₁P₂)</td><td>11−9 = 2</td><td>C(4,2) = 6</td></tr>
+        <tr><td>N(P₁P₃)</td><td>11−11 = 0</td><td>C(2,2) = 1</td></tr>
+        <tr><td>N(P₂P₃)</td><td>11−12 &lt; 0</td><td>0</td></tr>
+        <tr><td>N(P₁P₂P₃)</td><td>&lt; 0</td><td>0</td></tr>
+      </table>
+      <div class="f c">78 − (36+28+15) + (6+1+0) − 0 = 78 − 79 + 7</div>
+      <p class="ans">= 6 ชุด</p>
+    </div>
+  </details>
+  <details><summary class="ex">ตย.2 จำนวน 1–100 ที่ หารด้วย 2, 3 หรือ 5 ลงตัวอย่างน้อยหนึ่งตัว</summary>
+    <div class="sol">
+      <p>|A₂|=50, |A₃|=33, |A₅|=20; |A₂∩A₃|=⌊100/6⌋=16, |A₂∩A₅|=10, |A₃∩A₅|=6; |A₂∩A₃∩A₅|=⌊100/30⌋=3</p>
+      <div class="f c">50+33+20 − (16+10+6) + 3 = 74</div>
+      <p class="ans">74 จำนวน (ไม่หารด้วยทั้งสามเลย = 100 − 74 = 26)</p>
+    </div>
+  </details>
+  <details><summary class="ex">ตย.3 bit string ยาว 8 ที่ขึ้นต้นด้วย 1 <u>หรือ</u> ลงท้ายด้วย 00</summary>
+    <div class="sol">
+      <p>|ขึ้นต้น 1| = 2⁷ = 128; |ลงท้าย 00| = 2⁶ = 64; |ทั้งสอง| = 2⁵ = 32</p>
+      <p class="ans">128 + 64 − 32 = 160 แบบ</p>
+    </div>
+  </details>
+</section>
+
+<!-- ========================= ONTO / DERANGE ========================= -->
+<section id="derange">
+  <h2><span class="n">9</span>Onto Functions &amp; Derangements</h2>
+
+  <h3>จำนวนฟังก์ชัน onto จากเซตขนาด m ไป n (m ≥ n)</h3>
+  <div class="f c">Σ<sub>k=0</sub><sup>n</sup> (−1)<sup>k</sup> C(n,k) (n−k)<sup>m</sup></div>
+  <p>ที่มา: ฟังก์ชันทั้งหมด n<sup>m</sup> ลบแบบที่ "ข้ามสมาชิกบางตัวของ codomain" ด้วย PIE (Pᵢ = สมาชิกตัวที่ i ไม่ถูกแมปถึง)</p>
+  <details><summary class="ex">ตย. แจกงาน 5 ชิ้น (ต่างกัน) ให้พนักงาน 4 คน ทุกคนต้องได้อย่างน้อย 1 งาน</summary>
+    <div class="sol">
+      <div class="f c">4⁵ − C(4,1)3⁵ + C(4,2)2⁵ − C(4,3)1⁵ = 1024 − 972 + 192 − 4</div>
+      <p class="ans">= 240 แบบ</p>
+    </div>
+  </details>
+
+  <h3>Derangement — การสลับที่ไม่มีตัวใดอยู่ที่เดิม</h3>
+  <div class="f c">D<sub>n</sub> = n! [ 1 − <span class="frac"><span>1</span><span>1!</span></span> + <span class="frac"><span>1</span><span>2!</span></span> − <span class="frac"><span>1</span><span>3!</span></span> + … + (−1)<sup>n</sup><span class="frac"><span>1</span><span>n!</span></span> ]</div>
+  <p>ที่มา: PIE กับ Pᵢ = "ตัว i อยู่ที่เดิม" → N(PᵢPⱼ…) ที่ fix j ตัว = (n−j)! และมี C(n,j) วิธีเลือก j ตัว → Σ(−1)<sup>j</sup>C(n,j)(n−j)! = n! Σ(−1)<sup>j</sup>/j!<br>
+     สูตร recursive: D<sub>n</sub> = (n−1)(D<sub>n−1</sub> + D<sub>n−2</sub>), D₀=1, D₁=0</p>
+  <div id="dtable"></div>
+  <details><summary class="ex">Hatcheck Problem: คน n คนฝากหมวก พนักงานคืนหมวกมั่ว ความน่าจะเป็นที่ไม่มีใครได้หมวกตัวเองคือ?</summary>
+    <div class="sol">
+      <div class="f c">P = <span class="frac"><span>D<sub>n</sub></span><span>n!</span></span> = 1 − 1/1! + 1/2! − … + (−1)<sup>n</sup>/n! → <span class="ans">1/e ≈ 0.3679</span> (เมื่อ n ใหญ่)</div>
+      <p>ตารางด้านบนแสดงว่าลู่เข้าเร็วมาก (n = 5 ก็ ≈ 0.3667)</p>
+    </div>
+  </details>
+</section>
+
+<!-- ========================= RECUR ========================= -->
+<section id="recur">
+  <h2><span class="n">10</span>Recurrence Relation (แถม — ต่อจากเรื่อง counting)</h2>
+  <ul>
+    <li><b>Recurrence relation:</b> สมการที่เขียน aₙ จากพจน์ก่อนหน้า เช่น aₙ = 5aₙ₋₁</li>
+    <li><b>Initial conditions:</b> ค่าเริ่มต้นที่ทำให้คำตอบเป็นหนึ่งเดียว (ลำดับ degree k ต้องมี k ค่า)</li>
+    <li><b>Linear homogeneous (ค่าคงที่):</b> aₙ = c₁aₙ₋₁ + … + c<sub>k</sub>aₙ₋<sub>k</sub> แก้ด้วย <i>characteristic equation</i> rᵏ = c₁rᵏ⁻¹ + … + c<sub>k</sub></li>
+    <li>รากต่างกัน r₁, r₂ → aₙ = α₁r₁ⁿ + α₂r₂ⁿ ; รากซ้ำ r → aₙ = (α₁ + α₂n)rⁿ</li>
+  </ul>
+  <details><summary class="ex">Tower of Hanoi: Hₙ = จำนวนครั้งย้ายจานน้อยสุดสำหรับ n จาน</summary>
+    <div class="sol">
+      <p>ย้าย n−1 จานไปเสาพัก (Hₙ₋₁) → ย้ายจานใหญ่ 1 ครั้ง → ย้าย n−1 จานทับ (Hₙ₋₁)</p>
+      <div class="f c">Hₙ = 2Hₙ₋₁ + 1, H₁ = 1 ⇒ Hₙ = 2ⁿ − 1</div>
+    </div>
+  </details>
+  <details><summary class="ex">บันได n ขั้น ก้าวทีละ 1 หรือ 2 ขั้น ขึ้นได้กี่วิธี?</summary>
+    <div class="sol">
+      <p>ก้าวสุดท้ายเป็น 1 ขั้น (aₙ₋₁ วิธี) หรือ 2 ขั้น (aₙ₋₂ วิธี):</p>
+      <div class="f c">aₙ = aₙ₋₁ + aₙ₋₂, a₁ = 1, a₂ = 2 → 1, 2, 3, 5, 8, 13, … (Fibonacci)</div>
+    </div>
+  </details>
+  <details><summary class="ex">แก้ aₙ = aₙ₋₁ + 2aₙ₋₂, a₀ = 2, a₁ = 7</summary>
+    <div class="sol">
+      <p>Characteristic: r² − r − 2 = 0 ⇒ (r−2)(r+1) = 0 ⇒ r = 2, −1</p>
+      <p>aₙ = α₁2ⁿ + α₂(−1)ⁿ; α₁+α₂ = 2, 2α₁−α₂ = 7 ⇒ α₁ = 3, α₂ = −1</p>
+      <p class="ans">aₙ = 3·2ⁿ − (−1)ⁿ</p>
+      <p>เช็ก: a₂ = a₁+2a₀ = 11 และ 3·4 − 1 = 11 ✓</p>
+    </div>
+  </details>
+  <details><summary class="ex">aₙ = 3n เป็นคำตอบของ aₙ = 2aₙ₋₁ − aₙ₋₂ ไหม?</summary>
+    <div class="sol"><p>แทนค่า: 2·3(n−1) − 3(n−2) = 6n − 6 − 3n + 6 = 3n ✓ <span class="ans">ใช่</span></p></div>
+  </details>
+</section>
+
+<!-- ========================= PRACTICE ========================= -->
+<section id="practice">
+  <h2><span class="n">11</span>โจทย์ฝึก (ตอบเป็นตัวเลข แล้วกดตรวจ)</h2>
+  <p><small>พิมพ์คำตอบ (ไม่ต้องใส่ comma) แล้วกด "ตรวจ" — กด "ดูเฉลย" เพื่อดูวิธีคิด</small></p>
+  <div id="quiz"></div>
+  <div class="calc"><button id="qreset" class="ghost">ล้างคำตอบ</button><span id="score" class="res"></span></div>
+</section>
+
+<!-- ========================= QUIZ 3A ========================= -->
+<section id="quiz3a">
+  <h2><span class="n">12</span>Quiz 3A — Counting (2023)</h2>
+  <p><small>ข้อ 1–5 เลือกตัวเลือก a–d · ข้อ 6–15 ตอบเป็นจำนวนเต็ม (ไม่ต้องใส่ comma) · กด "ดูเฉลย" เพื่อดูวิธีคิด</small></p>
+  <div id="q3a"></div>
+  <div class="calc"><button id="q3reset" class="ghost">ล้างคำตอบ</button><span id="q3score" class="res"></span></div>
+</section>
+
+<!-- ========================= CALC ========================= -->
+<section id="calc">
+  <h2>เครื่องคิดเลข Counting</h2>
+  <div class="calc">
+    n = <input type="number" id="cn" min="0" max="500" value="10">
+    r = <input type="number" id="cr" min="0" max="500" value="3">
+    <button id="cgo">คำนวณ</button>
+  </div>
+  <table>
+    <tr><td>P(n,r) — เรียง ไม่ซ้ำ</td><td class="out" id="o1"></td></tr>
+    <tr><td>C(n,r) — เลือก ไม่ซ้ำ</td><td class="out" id="o2"></td></tr>
+    <tr><td>n<sup>r</sup> — เรียง ซ้ำได้</td><td class="out" id="o3"></td></tr>
+    <tr><td>C(n+r−1, r) — เลือก ซ้ำได้</td><td class="out" id="o4"></td></tr>
+    <tr><td>n!</td><td class="out" id="o5"></td></tr>
+    <tr><td>Pigeonhole: N = n ชิ้น ใส่ k = r กล่อง → ⌈N/k⌉</td><td class="out" id="o6"></td></tr>
+    <tr><td>D<sub>n</sub> (derangement)</td><td class="out" id="o7"></td></tr>
+  </table>
+</section>
+
+</main>
+<footer>สรุปจากเอกสารประกอบการบรรยาย Counting Techniques I–II และ Recurrence Relations · เฉลยโจทย์ทุกข้อตรวจด้วยโปรแกรมแล้ว</footer>
+
+<script>
+/* ---------- BigInt helpers ---------- */
+const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+const P = (n,r) => (r > n || r < 0) ? 0n : fact(n) / fact(n - r);
+const C = (n,r) => (r > n || r < 0) ? 0n : fact(n) / (fact(r) * fact(n - r));
+const D = n => { let a = 1n, b = 0n; if (n === 0) return 1n; for (let i = 2; i <= n; i++) { const c = BigInt(i-1)*(a+b); a = b; b = c; } return b; };
+const fmt = x => x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+/* ---------- Calculator ---------- */
+function calc(){
+  const n = Math.max(0, Math.min(500, parseInt(document.getElementById('cn').value) || 0));
+  const r = Math.max(0, Math.min(500, parseInt(document.getElementById('cr').value) || 0));
+  const set = (id, v) => document.getElementById(id).textContent = v;
+  set('o1', fmt(P(n,r)));
+  set('o2', fmt(C(n,r)));
+  set('o3', fmt(BigInt(n) ** BigInt(r)));
+  set('o4', (n + r - 1 >= 0 && n > 0) ? fmt(C(n+r-1, r)) : (r === 0 ? '1' : '0'));
+  set('o5', fmt(fact(n)));
+  set('o6', r > 0 ? Math.ceil(n / r) : '— (k ต้อง > 0)');
+  set('o7', n <= 500 ? fmt(D(n)) : '');
+}
+document.getElementById('cgo').onclick = calc;
+['cn','cr'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') calc(); }));
+calc();
+
+/* ---------- Pascal ---------- */
+function pascal(){
+  const rows = Math.max(2, Math.min(16, parseInt(document.getElementById('prows').value) || 9));
+  const box = document.getElementById('pascal'); box.innerHTML = '';
+  const tri = [];
+  for (let i = 0; i < rows; i++){
+    tri[i] = [];
+    for (let j = 0; j <= i; j++) tri[i][j] = (j === 0 || j === i) ? 1 : tri[i-1][j-1] + tri[i-1][j];
+    const row = document.createElement('div'); row.className = 'prow';
+    for (let j = 0; j <= i; j++){
+      const c = document.createElement('span'); c.className = 'pc'; c.textContent = tri[i][j];
+      c.title = `C(${i},${j})`; c.dataset.i = i; c.dataset.j = j;
+      c.onclick = () => {
+        box.querySelectorAll('.pc').forEach(x => x.classList.remove('hl','par'));
+        c.classList.add('hl');
+        [[i-1,j-1],[i-1,j]].forEach(([a,b]) => {
+          const p = box.querySelector(`.pc[data-i="${a}"][data-j="${b}"]`); if (p) p.classList.add('par');
+        });
+      };
+      row.appendChild(c);
+    }
+    box.appendChild(row);
+  }
+}
+document.getElementById('pgo').onclick = pascal; pascal();
+
+/* ---------- Derangement table ---------- */
+(function(){
+  let h = '<table><tr><th>n</th>' + [...Array(11).keys()].map(n => `<th>${n}</th>`).join('') + '</tr>';
+  h += '<tr><th>D<sub>n</sub></th>' + [...Array(11).keys()].map(n => `<td>${fmt(D(n))}</td>`).join('') + '</tr>';
+  h += '<tr><th>D<sub>n</sub>/n!</th>' + [...Array(11).keys()].map(n => `<td>${(Number(D(n)) / Number(fact(n))).toFixed(4)}</td>`).join('') + '</tr></table>';
+  document.getElementById('dtable').innerHTML = h;
+})();
+
+/* ---------- Quiz ---------- */
+const QUIZ = [
+  {q:'รหัส ATM 4 หลัก ใช้เลข 0–9 โดยห้ามซ้ำกัน มีกี่แบบ?', a:'5040',
+   s:'ลำดับสำคัญ ไม่ซ้ำ → P(10,4) = 10·9·8·7 = 5,040'},
+  {q:'สลับตัวอักษรของคำว่า BANANA ได้กี่แบบ?', a:'60',
+   s:'6 ตัว: A×3, N×2, B×1 → 6!/(3!·2!) = 720/12 = 60'},
+  {q:'คณะกรรมการ 3 คน เลือกจากชาย 6 คน หญิง 4 คน ต้องมีหญิงอย่างน้อย 1 คน กี่แบบ?', a:'100',
+   s:'Complement: C(10,3) − C(6,3) = 120 − 20 = 100'},
+  {q:'สมการ x₁+x₂+x₃+x₄ = 10 มีคำตอบเป็นจำนวนเต็มไม่ลบกี่ชุด?', a:'286',
+   s:'Stars & Bars: C(4−1+10, 10) = C(13,3) = 286'},
+  {q:'เลือกจำนวนจาก {1,…,10} อย่างน้อยกี่ตัวจึงรับรองว่ามีสองตัวที่ผลรวมเป็น 11?', a:'6',
+   s:'แบ่ง 5 คู่ {1,10},{2,9},…,{5,6} → Pigeonhole ต้องเลือก 6 ตัว'},
+  {q:'bit string ยาว 8 ที่ขึ้นต้นด้วย 1 หรือลงท้ายด้วย 00 มีกี่แบบ?', a:'160',
+   s:'PIE: 2⁷ + 2⁶ − 2⁵ = 128 + 64 − 32 = 160'},
+  {q:'จำนวนเต็ม 1–100 ที่หารด้วย 2, 3 หรือ 5 ลงตัวอย่างน้อยหนึ่งตัว มีกี่จำนวน?', a:'74',
+   s:'50+33+20 − 16−10−6 + 3 = 74'},
+  {q:'จดหมาย 4 ฉบับใส่ซอง 4 ซองที่จ่าหน้าไว้ ให้ผิดซองทุกฉบับ ได้กี่แบบ?', a:'9',
+   s:'D₄ = 4!(1 − 1 + 1/2 − 1/6 + 1/24) = 24 − 24 + 12 − 4 + 1 = 9'},
+  {q:'จำนวนฟังก์ชัน onto จากเซต 5 ตัว ไปเซต 3 ตัว?', a:'150',
+   s:'3⁵ − C(3,1)2⁵ + C(3,2)1⁵ = 243 − 96 + 3 = 150'},
+  {q:'สัมประสิทธิ์ของ x³ ใน (1+2x)⁵ คือเท่าไร?', a:'80',
+   s:'C(5,3)·2³ = 10·8 = 80'},
+  {q:'เลือกทีม 5 คนจากชาย 7 หญิง 5 ให้มีชายและหญิงอย่างน้อยฝ่ายละ 2 คน กี่แบบ?', a:'560',
+   s:'(ช2,ญ3): C(7,2)C(5,3) = 21·10 = 210; (ช3,ญ2): C(7,3)C(5,2) = 35·10 = 350; รวม 560'},
+  {q:'ไพ่ 52 ใบ ต้องหยิบอย่างน้อยกี่ใบจึงรับรองว่ามีอย่างน้อย 4 ใบที่ดอกเดียวกัน?', a:'13',
+   s:'4 ดอก ต้องการ ≥ 4 → 4(4−1)+1 = 13'}
+];
+let solved = new Set();
+function renderQuiz(){
+  const el = document.getElementById('quiz'); el.innerHTML = ''; solved = new Set();
+  QUIZ.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<div><b>ข้อ ${i+1}.</b> ${it.q}</div>
+      <div class="row"><input type="text" inputmode="numeric" id="qa${i}" placeholder="คำตอบ">
+      <button data-chk="${i}">ตรวจ</button><button class="ghost" data-sol="${i}">ดูเฉลย</button>
+      <span class="res" id="qr${i}"></span></div>
+      <div class="sol" id="qs${i}" style="display:none;margin-top:8px"></div>`;
+    el.appendChild(d);
+  });
+  el.onclick = e => {
+    const chk = e.target.dataset.chk, sol = e.target.dataset.sol;
+    if (chk !== undefined) {
+      const i = +chk, v = document.getElementById('qa'+i).value.replace(/[,\s]/g,'');
+      const r = document.getElementById('qr'+i);
+      if (v === '') return;
+      if (v === QUIZ[i].a) { r.textContent = '✓ ถูกต้อง'; r.className = 'res ok'; solved.add(i); }
+      else { r.textContent = '✗ ลองอีกครั้ง'; r.className = 'res no'; solved.delete(i); }
+      document.getElementById('score').textContent = `ถูก ${solved.size}/${QUIZ.length} ข้อ`;
+    }
+    if (sol !== undefined) {
+      const s = document.getElementById('qs'+sol);
+      s.innerHTML = `${QUIZ[sol].s}<br><span class="ans">คำตอบ: ${fmt(BigInt(QUIZ[sol].a))}</span>`;
+      s.style.display = s.style.display === 'none' ? 'block' : 'none';
+    }
+  };
+  el.onkeydown = e => { if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('qa')) el.querySelector(`[data-chk="${e.target.id.slice(2)}"]`).click(); };
+  document.getElementById('score').textContent = '';
+}
+document.getElementById('qreset').onclick = renderQuiz;
+renderQuiz();
+
+/* ---------- Quiz 3A (2023) ---------- */
+const Q3 = [
+  {n:'1', q:'There are 3 sections in a question paper and each section contains 5 questions. A candidate has to answer a total of 5 questions, choosing at least one question from each section. Find the number of ways the candidate can choose the questions.', o:['2,200','2,250','2,300','2,350'], a:'b',
+   s:'แบ่งเป็น (3,1,1) และ (2,2,1) ข้อต่อหมวด<br>(3,1,1): 3 × C(5,3)·5·5 = 750 · (2,2,1): 3 × C(5,2)·C(5,2)·5 = 1,500<br>รวม 2,250'},
+  {n:'2', q:'Find the total number of ways in which all 5 balls of different colors can be distributed among 3 people.', o:['243','125','15','1'], a:'a',
+   s:'ลูกบอลแต่ละลูกเลือกได้ 3 คน (ไม่บังคับให้ทุกคนได้) → 3<sup>5</sup> = 243'},
+  {n:'3', q:'A bag contains beads of two colors: black and white. What is the smallest number of beads which must be drawn so that among these beads, two are of the same color?', o:['2','3','4','5'], a:'b',
+   s:'Pigeonhole: 2 สี (กล่อง) → ต้องหยิบ 2·1 + 1 = 3 เม็ด'},
+  {n:'4', q:'Find the total number of six-digit numbers in which all digits are odd, and all of 1, 3, 5, 7, 9 must appear.', o:['720','3,600','1,800','900'], a:'c',
+   s:'6 หลัก ต้องมีครบ 5 ค่า → มีเลขซ้ำ 1 ค่า (2 ตัว) เลือกค่าที่ซ้ำ 5 วิธี<br>จัดเรียง 6!/2! = 360 → 5 × 360 = 1,800'},
+  {n:'5', q:'Given C(n+1, k) = C(n, k−1) + C(n, k). Which problem can prove that this equation is true?', o:['The number of all subsets of set A, when A has n elements','The number of all subsets of A ∪ B when A ∩ B = ∅','The number of bit strings of length n+1 containing k+1 ones','The number of all subsets of k elements with or without element A'], a:'d',
+   s:'Pascal: นับ k-subset ของเซตขนาด n+1 (C(n+1,k)) แยกกรณี <b>มี</b> สมาชิก A (เลือกอีก k−1 จาก n → C(n,k−1)) หรือ <b>ไม่มี</b> A (เลือก k จาก n → C(n,k))'},
+  {n:'6.1', q:'4 random snack boxes B1–B4, each contains only 1 type of croissant out of 6 flavors (not necessarily all different). How many ways?', a:'1296',
+   s:'กล่องแต่ละใบเลือกได้ 6 รส (กล่องมีป้ายชื่อ) → 6<sup>4</sup> = 1,296'},
+  {n:'6.2', q:'Buy 10 croissants from 6 flavors. How many ways?', a:'3003',
+   s:'เลือกซ้ำได้ ไม่สนลำดับ → C(6+10−1, 10) = C(15,10) = 3,003'},
+  {n:'6.3', q:'Buy 10 croissants, at most 2 VANILLA. How many ways?', a:'2211',
+   s:'แยกตามจำนวน VANILLA = 0,1,2 ที่เหลือเลือกจาก 5 รส:<br>C(14,4) + C(13,4) + C(12,4) = 1,001 + 715 + 495 = 2,211'},
+  {n:'6.4', q:'Buy 12 croissants, at least 2 CHOCOLATE. How many ways?', a:'3003',
+   s:'จองช็อกโกแลต 2 ชิ้นก่อน เหลือ 10 ชิ้นเลือกอิสระ 6 รส → C(15,10) = 3,003'},
+  {n:'6.5', q:'Buy at most 12 croissants with at least 1 CHERRY and 1 GREEN TEA. How many ways?', a:'8008',
+   s:'จอง CHERRY, GREEN TEA อย่างละ 1 → เหลือซื้อได้ ≤ 10 ชิ้น จาก 6 รส<br>เพิ่มตัวแปร slack (ส่วนที่ไม่ซื้อ) เป็นตัวที่ 7: x₁+…+x₆+s = 10 → C(7+10−1, 10) = C(16,6) = 8,008'},
+  {n:'7', q:'A = number of distinct strings from all letters of "CROISSANT", B = number of distinct strings from all letters of "SALAD". Find A/(56B).', a:'54',
+   s:'A = 9!/2! (S ซ้ำ 2) = 181,440 · B = 5!/2! (A ซ้ำ 2) = 60<br>A/(56B) = 181,440 / 3,360 = 54'},
+  {n:'8', q:'How many ways to travel from (1,2,3) to (4,5,6) by unit steps in the +x, +y or +z direction?', a:'1680',
+   s:'ต้องเดิน x 3 ก้าว, y 3 ก้าว, z 3 ก้าว → จัดเรียง 9!/(3!3!3!) = 1,680'},
+  {n:'9.1', q:'How many terms are there in the expansion of (2x − y)<sup>55</sup> after like terms are collected?', a:'56',
+   s:'(a+b)<sup>n</sup> มี n+1 พจน์ → 55+1 = 56'},
+  {n:'9.2 |a|', q:'a<sup>n−r</sup>b<sup>r</sup>C(n,r) is the coefficient of x<sup>35</sup>y<sup>20</sup> in (2x − y)<sup>55</sup>, with r ≤ n−r. Find |a|.', a:'2',
+   s:'พจน์ x<sup>35</sup>y<sup>20</sup> = C(55,20)(2x)<sup>35</sup>(−y)<sup>20</sup> → a = 2, b = −1, n = 55, r = 20 (r ≤ n−r ✓)'},
+  {n:'9.2 |b|', q:'(same as above) Find |b|.', a:'1', s:'b = −1 → |b| = 1'},
+  {n:'9.2 n', q:'(same as above) Find n.', a:'55', s:'n = 55 (เลขชี้กำลังรวม)'},
+  {n:'9.2 r', q:'(same as above) Find r.', a:'20', s:'r = 20 เพราะ r ≤ n−r ⇒ เลือกตัวเลขเล็กกว่า (20 ไม่ใช่ 35) · C(55,20) = C(55,35)'},
+  {n:'10', q:'Let S = {1,2,3,4}. Determine the number of unordered pairs of disjoint subsets of S.', a:'41',
+   s:'แต่ละสมาชิกมี 3 ทาง: อยู่ใน A / อยู่ใน B / ไม่อยู่ทั้งคู่ → ordered pairs (A,B) = 3<sup>4</sup> = 81<br>unordered: คู่ A≠B ถูกนับซ้ำ 2 ครั้ง, คู่ A=B มีแค่ (∅,∅) → (81−1)/2 + 1 = 41<br><small>(ถ้าไม่นับ [∅,∅] จะได้ 40)</small>'},
+  {n:'11', q:'How many solutions does x₁+x₂+x₃ = 12 have, where x₁, x₂, x₃ are nonnegative integers less than 5?', a:'1',
+   s:'แต่ละตัว ≤ 4 → ผลรวมสูงสุด = 12 พอดี ต้องเป็น (4,4,4) เท่านั้น → 1 วิธี'},
+  {n:'12', q:'Find the minimum number of students in a class that ensures three of them were born in the same month.', a:'25',
+   s:'Generalized Pigeonhole: 12 เดือน, ต้องการ ≥ 3 → 12·(3−1) + 1 = 25'},
+  {n:'13', q:'A fair coin is flipped seven times. How many outcomes have exactly five tails, <b>or</b> first and last flips tails, <b>or</b> second and fourth flips heads?', a:'67',
+   s:'PIE: |A|=C(7,5)=21, |B|=2⁵=32, |C|=2⁵=32<br>|A∩B| = C(5,3)=10, |A∩C| = C(5,5)=1, |B∩C| = 2³=8, |A∩B∩C| = 1<br>21+32+32 − (10+1+8) + 1 = 67'},
+  {n:'14', q:'Distribute six different gifts to three students so that each student gets at least one gift.', a:'540',
+   s:'Onto function 6 → 3: 3<sup>6</sup> − C(3,1)2<sup>6</sup> + C(3,2)1<sup>6</sup> = 729 − 192 + 3 = 540'},
+  {n:'15', q:'A message is a bitstring whose bits may be rearranged by Haerin. If N is an integer, 1 ≤ N ≤ 10<sup>7</sup>, what is the minimum length of the longest bitstring that lets the receiver always recover N?', a:'4471',
+   s:'สลับลำดับบิตได้ → แยกแยะได้แค่ (จำนวน 0, จำนวน 1) = (z, o)<br>ข้อความยาว ≤ L มี (z,o) ที่ z+o ≤ L ได้ (L+1)(L+2)/2 แบบ ต้อง ≥ 10<sup>7</sup><br>L = 4470: 9,997,156 ✗ · L = 4471: 10,001,628 ✓ → 4,471'}
+];
+const Q3M = {a:0,b:1,c:2,d:3};
+let q3solved = new Set();
+function renderQ3(){
+  const el = document.getElementById('q3a'); el.innerHTML = ''; q3solved = new Set();
+  Q3.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'q';
+    let body;
+    if (it.o) body = '<div style="margin:6px 0">' + it.o.map((t,k) => `<label style="display:block;margin:2px 0"><input type="radio" name="q3r${i}" value="${'abcd'[k]}"> ${'abcd'[k]}. ${t}</label>`).join('') + '</div><div class="row">';
+    else body = `<div class="row"><input type="text" inputmode="numeric" id="q3i${i}" placeholder="คำตอบ">`;
+    d.innerHTML = `<div><b>ข้อ ${it.n}.</b> ${it.q}</div>${body}
+      <button data-c3="${i}">ตรวจ</button><button class="ghost" data-s3="${i}">ดูเฉลย</button>
+      <span class="res" id="q3r${i}"></span></div>
+      <div class="sol" id="q3s${i}" style="display:none;margin-top:8px"></div>`;
+    el.appendChild(d);
+  });
+  el.onclick = e => {
+    const chk = e.target.dataset.c3, sol = e.target.dataset.s3;
+    if (chk !== undefined) {
+      const i = +chk, it = Q3[i];
+      let v;
+      if (it.o) { const c = el.querySelector(`input[name="q3r${i}"]:checked`); v = c ? c.value : ''; }
+      else v = document.getElementById('q3i'+i).value.replace(/[,\s]/g,'');
+      const r = document.getElementById('q3r'+i);
+      if (v === '') return;
+      if (v === it.a) { r.textContent = '✓ ถูกต้อง'; r.className = 'res ok'; q3solved.add(i); }
+      else { r.textContent = '✗ ลองอีกครั้ง'; r.className = 'res no'; q3solved.delete(i); }
+      document.getElementById('q3score').textContent = `ถูก ${q3solved.size}/${Q3.length} ข้อ`;
+    }
+    if (sol !== undefined) {
+      const it = Q3[+sol], s = document.getElementById('q3s'+sol);
+      const ans = it.o ? `${it.a}. ${it.o[Q3M[it.a]]}` : fmt(BigInt(it.a));
+      s.innerHTML = `${it.s}<br><span class="ans">คำตอบ: ${ans}</span>`;
+      s.style.display = s.style.display === 'none' ? 'block' : 'none';
+    }
+  };
+  el.onkeydown = e => { if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('q3i')) el.querySelector(`[data-c3="${e.target.id.slice(3)}"]`).click(); };
+  document.getElementById('q3score').textContent = '';
+}
+document.getElementById('q3reset').onclick = renderQ3;
+renderQ3();
+</script>
+</body>
+</html>
